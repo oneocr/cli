@@ -44,9 +44,7 @@ public class EngineCliOptions {
 
     @Option(names = "--lang", description = "Read every line with this script's recognizer and never run "
             + "the script classifier: cjk, cyrillic, latin, arabic, devanagari, greek, thai, hebrew, "
-            + "tamil. Worth 1.5x to 1.7x and free of accuracy cost on a document in one known script - "
-            + "the classifier's label is noisy enough that it routes plain English to the cyrillic "
-            + "recognizer with no ill effect. RUINS a mixed document: forcing latin on a bilingual "
+            + "tamil. Saves time on a document in one known script. RUINS a mixed document: forcing latin on a bilingual "
             + "Chinese page destroyed every CJK line.")
     public String lang;
 

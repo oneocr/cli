@@ -29,7 +29,7 @@ public final class OnnxResults {
     public static OcrResult toApi(oneocr.onnx.OcrResult source) {
         var lines = new ArrayList<OcrLine>(source.getLines().size());
         for (var line : source.getLines()) lines.add(toApi(line));
-        return new OcrResult(source.fullText(), angle(source), lines);
+        return new OcrResult(source.fullText(), angle(source), lines, source.getRejected().stream().map(OnnxResults::toApi).toList());
     }
 
     static OcrLine toApi(oneocr.onnx.OcrLine line) {

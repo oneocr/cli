@@ -5,22 +5,25 @@ import oneocr.api.*;
 
 public final class BandMerger {
 
+    /** A rejected line this many times as long as high is worth a second reading whatever OneOCR made of it. */
+    static final int LONG = 3;
+
     private BandMerger() {}
 
     /**
      * Groups OneOCR lines that share a visual line (vertical overlap greater than half the
      * shorter box) and marks a band suspect when any constituent line trips the confidence
-     * guard. The guard tests confidence rather than script because OneOCR's failures are
+     * guard. Lines from {@code believed} on are those OneOCR itself rejected. The guard tests confidence rather than script because OneOCR's failures are
      * sometimes Latin gibberish, which no script test can see.
      */
-    public static List<LineBand> merge(OcrResult result, ImproveOptions o) {
+    public static List<LineBand> merge(OcrResult result, int believed, ImproveOptions o) {
         var boxes = new ArrayList<int[]>();      // x1,y1,x2,y2,lineIndex,suspect
         var lines = result.lines();
         for (var i = 0; i < lines.size(); i++) {
             var bb = lines.get(i).boundingBox();
             if (bb == null) continue;
             var b = bounds(bb);
-            boxes.add(new int[]{b[0], b[1], b[2], b[3], i, isSuspect(lines.get(i), o) ? 1 : 0});
+            boxes.add(new int[]{b[0], b[1], b[2], b[3], i, (i >= believed ? legible(lines.get(i), o) || b[2] - b[0] > LONG * (b[3] - b[1]) : isSuspect(lines.get(i), o)) ? 1 : 0});
         }
         boxes.sort(Comparator.comparingDouble(a -> (a[1] + a[3]) / 2.0));
 
@@ -62,6 +65,11 @@ public final class BandMerger {
     }
 
     static boolean isSuspect(OcrLine line, ImproveOptions o) {
+        return legible(line, o) && line.words().stream().mapToDouble(OcrWord::confidence).average().orElse(1) < o.minLineConfidence;
+    }
+
+    /** Whether there is enough in the line to read it again. */
+    static boolean legible(OcrLine line, ImproveOptions o) {
         var words = line.words();
         if (words == null || words.isEmpty()) return false;
         var alnum = 0;
@@ -72,10 +80,7 @@ public final class BandMerger {
                 if (Character.isLetterOrDigit(t.charAt(i))) alnum++;
             }
         }
-        if (alnum < o.minAlphanumeric) return false;
-        var sum = 0.0;
-        for (var w : words) sum += w.confidence();
-        return sum / words.size() < o.minLineConfidence;
+        return alnum >= o.minAlphanumeric;
     }
 
     static int[] bounds(BoundingBox bb) {

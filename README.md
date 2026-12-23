@@ -27,19 +27,19 @@ mvn clean package
 ## Usage
 ```bash
 # Basic OCR - generates all formats by default (JSON, XHTML, SVG, TXT)
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.1.0.jar image.jpg
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.2.0.jar image.jpg
 
 # Verbose mode with informative output
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.1.0.jar -v image.jpg
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.2.0.jar -v image.jpg
 
 # Custom output files
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.1.0.jar --json output.json --svg output.svg --xhtml output.xhtml --text output.txt image.jpg 
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.2.0.jar --json output.json --svg output.svg --xhtml output.xhtml --text output.txt image.jpg 
 
 # Only specific formats (disable defaults)
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.1.0.jar --no-defaults --xhtml document.xhtml image.jpg
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.2.0.jar --no-defaults --xhtml document.xhtml image.jpg
 
 # Confidence filtering and verbose output
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.1.0.jar --min-confidence 0.8 --verbose image.jpg 
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.2.0.jar --min-confidence 0.8 --verbose image.jpg 
 ```
 
 ### Default Output Files
@@ -57,6 +57,8 @@ When no specific output files are specified, the tool generates:
 - Command-line interface
 
 ## Notes 
+
+- Lines in scripts OneOCR has no model for, such as Kannada, can be read a second time with Tesseract: `--tesseract --tess-candidates indic`.
 - The models are those of the Windows 11 Snipping Tool. What they read well and where they fall short is measured in the [engine's README](https://github.com/oneocr/onnx#compared-with-oneocrdll).
 - The win11-oneocr - is quiet light-weight, just 50MB dll and 50MB model, it does 1 page in 1 to 2 seconds giving a rate of 30K-50K pages per day using pure CPU (utilizing all cores) without requiring GPU. 
 - The fact that you don't need a GPU is both a pro and con. Not able to leverage GPU limits scaling.  

@@ -6,7 +6,7 @@
 
     <groupId>io.github.oneocr</groupId>
     <artifactId>oneocr-cli</artifactId>
-    <version>2.1.0</version>
+    <version>2.2.0</version>
 
     <properties>
         <maven.compiler.source>22</maven.compiler.source>
@@ -19,7 +19,7 @@
         <dependency>
             <groupId>io.github.oneocr</groupId>
             <artifactId>oneocr-api</artifactId>
-            <version>2.0</version>
+            <version>2.1</version>
         </dependency>
         
         <!-- The same OneOCR models over ONNX Runtime, with no oneocr.dll. This is what makes every
@@ -29,14 +29,14 @@
         <dependency>
             <groupId>io.github.oneocr</groupId>
             <artifactId>oneocr-onnx</artifactId>
-            <version>2.1</version>
+            <version>2.2</version>
         </dependency>
 
         <!-- Optional Tesseract second pass for Indic scripts OneOCR cannot read -->
         <dependency>
             <groupId>io.github.oneocr</groupId>
             <artifactId>oneocr-tesseract</artifactId>
-            <version>2.0</version>
+            <version>2.1</version>
         </dependency>
 
         <!-- Pico CLI for command line interface -->
@@ -168,6 +168,12 @@
             </plugin>
             
             <!-- Build executable JAR with dependencies -->
+            <plugin>
+                <!-- without this a second build shades the jar of the first one, and its old classes win -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration><forceCreation>true</forceCreation></configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>

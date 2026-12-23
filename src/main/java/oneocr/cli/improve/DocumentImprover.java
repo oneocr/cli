@@ -34,12 +34,12 @@ public final class DocumentImprover implements AutoCloseable {
     public List<ImprovedPage> improve(List<ImprovePage> pages, PageImageSupplier images) throws IOException {
         var flaggedByPage = new LinkedHashMap<Integer, List<LineBand>>();
         for (var p : pages) {
-            var bands = BandMerger.merge(p.result(), o);
+            var bands = BandMerger.merge(p.withRejected(), p.result().lines().size(), o);
             var flagged = new ArrayList<>(bands.stream().filter(LineBand::suspect).toList());
             if (o.detectCoverageGaps) {
                 var page = images.image(p.pageNo());
                 var scale = page.getWidth() / (double) Math.max(1, p.ocrImageWidth());
-                var gaps = GapBandFinder.find(page, p.result(), scale, o);
+                var gaps = GapBandFinder.find(page, p.withRejected(), scale, o);
                 if (!gaps.isEmpty()) log.add("p" + p.pageNo() + ": " + gaps.size() + " coverage gap(s) found"
                     + (gaps.size() >= o.gapMaxBandsPerPage ? " (hit the per-page cap - likely noise, e.g. a watermark; check this page)" : ""));
                 flagged.addAll(gaps);
@@ -95,10 +95,10 @@ public final class DocumentImprover implements AutoCloseable {
                 continue;
             }
             if (line == null) continue;
-            replacements.put(band.firstLine(), line);
-            for (var i : band.lineIndices()) {
-                if (i != band.firstLine()) drop.add(i);
-            }
+            var own = band.lineIndices().stream().filter(i -> i < p.result().lines().size()).toList();
+            if (own.isEmpty()) inserted.add(line);
+            else replacements.put(own.getFirst(), line);
+            drop.addAll(own.stream().skip(1).toList());
             used.add(lang);
             replaced++;
         }
@@ -147,15 +147,21 @@ public final class DocumentImprover implements AutoCloseable {
         }
         if (o.probingDisabled()) {
             return isGap ? TessLangs.with(o.forcedLang, o.baseLang)
-                : (pool.verify(crop, o.forcedLang).accepted() ? TessLangs.with(o.forcedLang, o.baseLang) : null);
+                : (confirmed(crop, o.forcedLang) ? TessLangs.with(o.forcedLang, o.baseLang) : null);
         }
         if (detectedLangs.size() == 1) {
             var lang = detectedLangs.get(0);
             if (isGap) return TessLangs.with(lang, o.baseLang);
-            return pool.verify(crop, lang).accepted() ? TessLangs.with(lang, o.baseLang) : null;
+            return confirmed(crop, lang) ? TessLangs.with(lang, o.baseLang) : null;
         }
         var vote = pool.probe(crop);
         return vote.accepted() ? TessLangs.with(vote.lang(), o.baseLang) : null;
+    }
+
+    private boolean confirmed(BufferedImage crop, String lang) throws IOException {
+        var vote = pool.verify(crop, lang);
+        if (!vote.confirmed()) log.add("  left as it was: " + vote);
+        return vote.confirmed();
     }
 
     private List<String> decideLanguages(Map<Integer, List<LineBand>> flaggedByPage,
