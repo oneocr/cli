@@ -6,7 +6,7 @@
 
     <groupId>io.github.oneocr</groupId>
     <artifactId>oneocr-cli</artifactId>
-    <version>2.2.0</version>
+    <version>2.3.0</version>
 
     <properties>
         <maven.compiler.source>22</maven.compiler.source>
@@ -29,7 +29,7 @@
         <dependency>
             <groupId>io.github.oneocr</groupId>
             <artifactId>oneocr-onnx</artifactId>
-            <version>2.2</version>
+            <version>2.3</version>
         </dependency>
 
         <!-- Optional Tesseract second pass for Indic scripts OneOCR cannot read -->

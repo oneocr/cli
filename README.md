@@ -27,19 +27,19 @@ mvn clean package
 ## Usage
 ```bash
 # Basic OCR - generates all formats by default (JSON, XHTML, SVG, TXT)
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.2.0.jar image.jpg
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.3.0.jar image.jpg
 
 # Verbose mode with informative output
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.2.0.jar -v image.jpg
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.3.0.jar -v image.jpg
 
 # Custom output files
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.2.0.jar --json output.json --svg output.svg --xhtml output.xhtml --text output.txt image.jpg 
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.3.0.jar --json output.json --svg output.svg --xhtml output.xhtml --text output.txt image.jpg 
 
 # Only specific formats (disable defaults)
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.2.0.jar --no-defaults --xhtml document.xhtml image.jpg
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.3.0.jar --no-defaults --xhtml document.xhtml image.jpg
 
 # Confidence filtering and verbose output
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.2.0.jar --min-confidence 0.8 --verbose image.jpg 
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.3.0.jar --min-confidence 0.8 --verbose image.jpg 
 ```
 
 ### Default Output Files

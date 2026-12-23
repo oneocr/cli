@@ -27,7 +27,7 @@ import xyz.jphil.windows_console_set_unicode_output.WindowsConsoleSetUnicodeOutp
 @Command(
     name = "oneocr", 
     mixinStandardHelpOptions = true, 
-    version = "1.0",
+    versionProvider = Version.class,
     description = "Windows 11 OneOCR command-line tool - Extract text from images using Windows built-in OCR",
     subcommands = {PdfOcrCommand.class, FolderOcrCommand.class, UiCommand.class, LayoutCommand.class, UpdateCommand.class}
 )
