@@ -45,12 +45,8 @@ public final class OnnxResults {
                 q.getX3(), q.getY3(), q.getX4(), q.getY4());
     }
 
-    /**
-     * The ONNX side reports the rotation it applied, in whole degrees counter-clockwise; the DLL
-     * reports a fine-grained skew in {@code textAngle}. They are not the same measurement and this
-     * does not pretend otherwise — it carries the rotation across as-is.
-     */
+    /** Quarter turns and slope together, as the DLL gives them. */
     static double angle(oneocr.onnx.OcrResult source) {
-        return source.getImageAngle() == null ? 0 : source.getImageAngle();
+        return source.getTextAngle() == null ? 0 : source.getTextAngle();
     }
 }

@@ -133,6 +133,7 @@ public class OcrToSemanticXHtml {
      * Smart number formatting: integer if no decimal part, double if has decimals
      */
     private static String formatNumber(double value) {
+        if (!Double.isFinite(value)) value = 0; // the DLL gives no number for the angle of a page without text
         if (value == Math.floor(value)) {
             return String.valueOf((int) value);
         } else {

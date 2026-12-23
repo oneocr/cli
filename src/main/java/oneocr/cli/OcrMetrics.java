@@ -29,7 +29,7 @@ public class OcrMetrics {
                 cnt++;
             }
         }
-        return total/cnt;
+        return cnt == 0 ? 0 : total/cnt;
     }
     
     public double highConfWordsRatio(){
@@ -45,7 +45,7 @@ public class OcrMetrics {
     }
 
     public double wordsPercentageWithinConfRange(double above, double below){
-        return wordsWithinConfRange(above, below)/wordsCount();
+        return wordsCount() == 0 ? 0 : wordsWithinConfRange(above, below)/wordsCount();
     }
             
     

@@ -1,6 +1,6 @@
 package oneocr.cli.engine;
 
-import oneocr.onnx.OcrOptions;
+import oneocr.onnx.*;
 
 /**
  * Opens the OCR backend, and is the only place allowed to.
@@ -11,10 +11,9 @@ import oneocr.onnx.OcrOptions;
  * backend has been opened in this JVM, the other is refused with an explanation rather than allowed
  * to fail in some unrepeatable way later. Nothing in this tool opens an engine any other way.
  *
- * <p>The default is deliberately conservative: the DLL on Windows, because that is what every
- * existing output was produced with and what everything here has been tuned against, and ONNX
- * everywhere else, because there is no alternative there. Choosing a backend is therefore always
- * either the platform's decision or an explicit one.
+ * <p>By default it is ONNX wherever its models are, which `oneocr-modelex` takes out of a Windows
+ * installation once: it is about twice as fast as the DLL and reads as well or better. A Windows
+ * machine without the models uses the DLL as before.
  */
 public final class Engines {
     private static final Object LOCK = new Object();
@@ -25,7 +24,12 @@ public final class Engines {
     /** Whichever backend {@link EngineChoice#AUTO} means on this machine. */
     public static EngineChoice resolve(EngineChoice requested) {
         if (requested != null && requested != EngineChoice.AUTO) return requested;
-        return windows() ? EngineChoice.DLL : EngineChoice.ONNX;
+        return windows() && !models() ? EngineChoice.DLL : EngineChoice.ONNX;
+    }
+
+    /** Whether the ONNX engine finds its models in their usual place. */
+    static boolean models() {
+        return java.nio.file.Files.exists(new ModelPaths(ModelPaths.defaultRoot()).detector());
     }
 
     public static boolean windows() {

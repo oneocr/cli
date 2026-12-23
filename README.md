@@ -15,9 +15,9 @@
 ---
 
 ## Requirements
-- **API**: [oneocr-api](https://github.com/oneocr/api)
-- **JDK 22+** (recommended) or JDK 21 with `--enable-preview` for runtime
-- Windows 11
+- **JDK 25**
+- **The engine:** [oneocr-onnx](https://github.com/oneocr/onnx) where its models are in `~/oneocr/models`. Make them once with [modelex](https://github.com/oneocr/modelex). It is about twice as fast as the DLL and reads clean and spoiled print as well or better ([figures](https://github.com/oneocr/onnx#compared-with-oneocrdll)).
+- **Without those models** it uses `oneocr.dll` through [oneocr-api](https://github.com/oneocr/api), and that needs Windows 11. `--engine DLL` and `--engine ONNX` choose by hand.
 
 ## Build
 ```bash
@@ -27,19 +27,19 @@ mvn clean package
 ## Usage
 ```bash
 # Basic OCR - generates all formats by default (JSON, XHTML, SVG, TXT)
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.0.jar image.jpg
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.1.0.jar image.jpg
 
 # Verbose mode with informative output
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.0.jar -v image.jpg
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.1.0.jar -v image.jpg
 
 # Custom output files
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.0.jar --json output.json --svg output.svg --xhtml output.xhtml --text output.txt image.jpg 
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.1.0.jar --json output.json --svg output.svg --xhtml output.xhtml --text output.txt image.jpg 
 
 # Only specific formats (disable defaults)
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.0.jar --no-defaults --xhtml document.xhtml image.jpg
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.1.0.jar --no-defaults --xhtml document.xhtml image.jpg
 
 # Confidence filtering and verbose output
-java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.0.jar --min-confidence 0.8 --verbose image.jpg 
+java --enable-native-access=ALL-UNNAMED -jar target/1ocr-2.1.0.jar --min-confidence 0.8 --verbose image.jpg 
 ```
 
 ### Default Output Files
@@ -57,7 +57,7 @@ When no specific output files are specified, the tool generates:
 - Command-line interface
 
 ## Notes 
-- Windows 11 Snipping tools OneOCR model (win11-oneocr) is the best price/quality/speed trade-off you can get for OCR. It's quality and multi-language OCR capabilities are state-of-art. 
+- The models are those of the Windows 11 Snipping Tool. What they read well and where they fall short is measured in the [engine's README](https://github.com/oneocr/onnx#compared-with-oneocrdll).
 - The win11-oneocr - is quiet light-weight, just 50MB dll and 50MB model, it does 1 page in 1 to 2 seconds giving a rate of 30K-50K pages per day using pure CPU (utilizing all cores) without requiring GPU. 
 - The fact that you don't need a GPU is both a pro and con. Not able to leverage GPU limits scaling.  
 - This tools module is however just an example implementation of the api, and serves as a fairly decent standalone simple tool. It lacks batch processing which is essential, otherwise for each image you would be re-loading the model each time which has a performance hit if you are planning to do millions of pages OCR with this.

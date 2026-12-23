@@ -21,15 +21,14 @@ import java.util.List;
  */
 public class EngineCliOptions {
 
-    @Option(names = "--engine", description = "OCR backend: AUTO (the DLL on Windows, ONNX elsewhere), "
-            + "DLL (Microsoft's oneocr.dll, Windows only), or ONNX (the same models over ONNX Runtime "
-            + "in pure Java, works anywhere). Default: ${DEFAULT-VALUE}. Only one backend can be "
+    @Option(names = "--engine", description = "OCR backend: AUTO (ONNX where its models are, else the DLL), "
+            + "DLL (Microsoft's oneocr.dll, Windows only), or ONNX (the same models outside the DLL, "
+            + "twice as fast, works anywhere; needs one run of oneocr-modelex). Default: ${DEFAULT-VALUE}. Only one backend can be "
             + "loaded per process.")
     public EngineChoice engine = EngineChoice.AUTO;
 
     @Option(names = {"--upright"}, description = "The pages are the right way up; skip the orientation "
-            + "search. The single largest saving available and it costs nothing in accuracy when it is "
-            + "true - 1.4x to 2.7x depending on the page. It is NOT implied for PDFs: a page scanned "
+            + "search. It saves little since the search looks at the page only once. It is NOT implied for PDFs: a page scanned "
             + "sideways is rendered sideways, and assuming otherwise would silently produce nonsense.")
     public boolean upright;
 
@@ -37,11 +36,11 @@ public class EngineCliOptions {
             + "--upright's saving without assuming 0.")
     public Integer rotation;
 
-    @Option(names = "--orientation-search", description = "How hard to look when the angle is not given: "
-            + "FULL tries all four rotations (default), EARLY_EXIT stops at upright when it looks "
-            + "upright. EARLY_EXIT is worth about 1.15x to 1.3x and agreed with FULL on every fixture "
-            + "tested, but it can in principle pick a different angle. Prefer --rotation when known.")
-    public OrientationSearch orientationSearch = OrientationSearch.FULL;
+    @Option(names = "--orientation-search", description = "How to find the angle when it is "
+            + "not given: LINES looks at the page once and lets its lines say which way up they are "
+            + "(default, and what the DLL does). FULL looks at all four rotations, which takes several "
+            + "times the memory; EARLY_EXIT does so only when the page does not look upright.")
+    public OrientationSearch orientationSearch = OrientationSearch.LINES;
 
     @Option(names = "--lang", description = "Read every line with this script's recognizer and never run "
             + "the script classifier: cjk, cyrillic, latin, arabic, devanagari, greek, thai, hebrew, "
@@ -53,8 +52,7 @@ public class EngineCliOptions {
 
     @Option(names = "--lang-candidates", split = ",", description = "Confine the classifier to these "
             + "scripts, keeping it per line: e.g. latin,cjk. For a document that is mixed but not "
-            + "arbitrary. Fixes misrouting without forcing one script on the whole page. Note it makes "
-            + "CJK a likelier winner, and a Latin line read by the CJK recognizer loses its spaces.")
+            + "arbitrary. Fixes misrouting without forcing one script on the whole page.")
     public List<String> langCandidates;
 
     /**
@@ -77,7 +75,7 @@ public class EngineCliOptions {
         } else if (upright) {
             args.add("--upright");
         }
-        if (orientationSearch != OrientationSearch.FULL) {
+        if (orientationSearch != OrientationSearch.LINES) {
             args.add("--orientation-search");
             args.add(orientationSearch.name());
         }
@@ -96,7 +94,7 @@ public class EngineCliOptions {
     public boolean ignoredByDll() {
         return upright || rotation != null || lang != null
                 || (langCandidates != null && !langCandidates.isEmpty())
-                || orientationSearch != OrientationSearch.FULL;
+                || orientationSearch != OrientationSearch.LINES;
     }
 
     /** What the ONNX backend should be told. Reproduces the old behaviour when nothing is set. */
