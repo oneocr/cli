@@ -50,7 +50,7 @@ public class CompactJsonSerializer {
         root.put("meta", meta);
         
         // Document-level text angle
-        root.put("angle", formatNumber(result.textAngle()));
+        root.put("angle", formatNumber(Angle.shown(result.textAngle())));
         
         // Ultra-compact linesCount bounds: each line is [bounds, [wordsCount...]]
         int totalIndx = 0;
